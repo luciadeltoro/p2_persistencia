@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${modoEdicion} ? 'Editar libro' : 'Nuevo libro')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera(${modoEdicion} ? 'libros' : 'nuevo')}"></header>
+<main class="container container-narrow">
+	<section class="page-head">
+		<div><p class="kicker" th:text="${modoEdicion} ? 'EDICIÓN' : 'NUEVO REGISTRO'"></p>
+			<h1 th:text="${modoEdicion} ? 'Editar libro' : 'Añadir un libro'">Añadir un libro</h1></div>
+		<a class="btn btn-ghost" th:href="@{/libros}">← Volver</a>
+	</section>
+	<section class="card form-card">
+		<form th:action="${modoEdicion} ? @{/libros/{id}/editar(id=${libroId})} : @{/libros}"
+		      th:object="${libroFormulario}" method="post">
+			<div class="alert alert-error" th:if="${#fields.hasErrors('*')}">
+				<p th:each="error : ${#fields.errors('*')}" th:text="${error}">Error</p>
+			</div>
+			<div class="form-grid">
+				<div class="field field-wide">
+					<label for="titulo">Título *</label>
+					<input id="titulo" type="text" th:field="*{titulo}" maxlength="120" th:errorclass="invalid">
+					<p class="field-error" th:errors="*{titulo}"></p>
+				</div>
+				<div class="field">
+					<label for="isbn">ISBN *</label>
+					<input id="isbn" type="text" th:field="*{isbn}" maxlength="20" th:errorclass="invalid">
+					<p class="field-error" th:errors="*{isbn}"></p>
+				</div>
+				<div class="field">
+					<label for="categoriaId">Categoría *</label>
+					<select id="categoriaId" th:field="*{categoriaId}" th:errorclass="invalid">
+						<option value="">Selecciona una categoría</option>
+						<option th:each="categoria : ${categorias}" th:value="${categoria.id}"
+						        th:text="${categoria.nombre}">Categoría</option>
+					</select>
+					<p class="field-error" th:errors="*{categoriaId}"></p>
+				</div>
+				<div class="field">
+					<label for="fechaPublicacion">Fecha de publicación</label>
+					<input id="fechaPublicacion" type="date" th:field="*{fechaPublicacion}" th:errorclass="invalid">
+					<p class="field-error" th:errors="*{fechaPublicacion}"></p>
+				</div>
+				<div class="field">
+					<label for="estado">Estado</label>
+					<select id="estado" th:field="*{estado}">
+						<option th:each="opcion : ${estados}" th:value="${opcion}" th:text="${opcion}">DISPONIBLE</option>
+					</select>
+					<p class="field-error" th:errors="*{estado}"></p>
+				</div>
+				<fieldset class="field field-wide">
+					<legend>Autores</legend>
+					<div class="check-list">
+						<label class="check-option" th:each="autor : ${autores}">
+							<input type="checkbox" th:field="*{autorIds}" th:value="${autor.id}">
+							<span th:text="${autor.nombre}">Autor</span>
+						</label>
+					</div>
+					<p class="hint">Puedes seleccionar más de un autor.</p>
+				</fieldset>
+			</div>
+			<div class="form-footer">
+				<a class="btn btn-ghost" th:href="@{/libros}">Cancelar</a>
+				<button class="btn btn-primary" type="submit" th:text="${modoEdicion} ? 'Guardar cambios' : 'Crear libro'">Guardar</button>
+			</div>
+		</form>
+	</section>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

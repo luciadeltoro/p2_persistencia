@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${titulo} + ' · Biblioteca'">Biblioteca</title>
+	<link rel="stylesheet" th:href="@{/css/biblioteca.css}">
+</head>
+<body>
+<header class="topbar" th:fragment="cabecera(paginaActiva)">
+	<div class="topbar-inner">
+		<a class="brand" th:href="@{/libros}">
+			<span class="brand-badge" aria-hidden="true">B</span>
+			<span><strong>Biblioteca</strong><small>Catálogo de lectura</small></span>
+		</a>
+		<nav class="nav" aria-label="Navegación principal">
+			<a th:href="@{/libros}" th:classappend="${paginaActiva == 'libros'} ? ' active'">Libros</a>
+			<a th:href="@{/libros/nuevo}" th:classappend="${paginaActiva == 'nuevo'} ? ' active'">Añadir libro</a>
+			<a th:href="@{/categorias}" th:classappend="${paginaActiva == 'categorias'} ? ' active'">Categorías</a>
+		</nav>
+	</div>
+</header>
+
+<footer class="footer" th:fragment="pie">
+	<div class="footer-inner">
+		<span>Spring Boot · Thymeleaf · Spring Data JPA</span>
+		<span>Catálogo de biblioteca · MySQL</span>
+	</div>
+</footer>
+</body>
+</html>

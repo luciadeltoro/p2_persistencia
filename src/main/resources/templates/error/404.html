@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('No encontrado')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera('libros')}"></header>
+<main class="container container-narrow">
+	<section class="card error-card">
+		<p class="kicker">ERROR 404</p><h1>No se encontró el recurso</h1>
+		<p th:text="${mensaje}">El recurso solicitado no existe.</p>
+		<a class="btn btn-primary" th:href="@{/libros}">Volver al catálogo</a>
+	</section>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

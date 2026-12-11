@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Catálogo de libros')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera('libros')}"></header>
+<main class="container">
+	<section class="page-head">
+		<div>
+			<p class="kicker">CATÁLOGO · BÚSQUEDA Y PAGINACIÓN</p>
+			<h1>Libros de la biblioteca</h1>
+			<p class="subtitle">Busca por título o categoría y ordena los resultados.</p>
+		</div>
+		<a class="btn btn-primary" th:href="@{/libros/nuevo}">+ Añadir libro</a>
+	</section>
+
+	<div class="alert alert-success" role="status" th:if="${mensajeExito}" th:text="${mensajeExito}"></div>
+	<form class="filter-bar" th:action="@{/libros}" method="get">
+		<input type="hidden" name="sort" th:value="${sortParam}">
+		<div class="filter-field filter-grow">
+			<label for="texto">Título</label>
+			<input id="texto" type="text" name="texto" th:value="${texto}" placeholder="Buscar un libro...">
+		</div>
+		<div class="filter-field">
+			<label for="categoriaId">Categoría</label>
+			<select id="categoriaId" name="categoriaId">
+				<option value="">Todas</option>
+				<option th:each="categoria : ${categorias}" th:value="${categoria.id}"
+				        th:text="${categoria.nombre}"
+				        th:selected="${categoriaId != null and categoriaId == categoria.id}">Categoría</option>
+			</select>
+		</div>
+		<div class="filter-field filter-size">
+			<label for="size">Por página</label>
+			<select id="size" name="size">
+				<option value="5" th:selected="${pagina.size == 5}">5</option>
+				<option value="8" th:selected="${pagina.size == 8}">8</option>
+				<option value="12" th:selected="${pagina.size == 12}">12</option>
+			</select>
+		</div>
+		<div class="filter-actions">
+			<button class="btn btn-secondary" type="submit">Buscar</button>
+			<a class="btn btn-ghost" th:href="@{/libros}">Limpiar</a>
+		</div>
+	</form>
+
+	<section class="card">
+		<div class="table-meta">
+			<span><strong th:text="${pagina.totalElements}">0</strong> libros</span>
+			<span th:if="${pagina.totalPages > 0}">Página <strong th:text="${pagina.number + 1}">1</strong>
+				de <strong th:text="${pagina.totalPages}">1</strong></span>
+		</div>
+		<div class="empty-state" th:if="${pagina.empty}">
+			<h2>No hay libros que coincidan.</h2><p>Prueba a cambiar los filtros.</p>
+		</div>
+		<div class="table-wrap" th:unless="${pagina.empty}">
+			<table class="data-table">
+				<thead><tr>
+					<th><a class="sort-link" th:href="@{/libros(page=0,size=${pagina.size},sort=${'titulo,' + (sortProp == 'titulo' and sortDir == 'asc' ? 'desc' : 'asc')},texto=${texto},categoriaId=${categoriaId})}">
+						Título <span th:if="${sortProp == 'titulo'}" th:text="${sortDir == 'asc' ? '↑' : '↓'}"></span></a></th>
+					<th>ISBN</th>
+					<th>Categoría</th>
+					<th><a class="sort-link" th:href="@{/libros(page=0,size=${pagina.size},sort=${'fechaPublicacion,' + (sortProp == 'fechaPublicacion' and sortDir == 'asc' ? 'desc' : 'asc')},texto=${texto},categoriaId=${categoriaId})}">
+						Publicación <span th:if="${sortProp == 'fechaPublicacion'}" th:text="${sortDir == 'asc' ? '↑' : '↓'}"></span></a></th>
+					<th><a class="sort-link" th:href="@{/libros(page=0,size=${pagina.size},sort=${'estado,' + (sortProp == 'estado' and sortDir == 'asc' ? 'desc' : 'asc')},texto=${texto},categoriaId=${categoriaId})}">
+						Estado <span th:if="${sortProp == 'estado'}" th:text="${sortDir == 'asc' ? '↑' : '↓'}"></span></a></th>
+					<th>Acciones</th>
+				</tr></thead>
+				<tbody>
+				<tr th:each="libro : ${pagina.content}">
+					<td><strong th:text="${libro.titulo}">Título</strong></td>
+					<td th:text="${libro.isbn}">ISBN</td>
+					<td th:text="${libro.categoriaNombre}">Categoría</td>
+					<td th:text="${libro.fechaPublicacion != null ? #temporals.format(libro.fechaPublicacion, 'dd/MM/yyyy') : 'Sin fecha'}">Fecha</td>
+					<td><span class="badge" th:classappend="${libro.estado == T(org.example.p2_persistencia.modelo.EstadoLibro).DISPONIBLE} ? ' badge-ok' : ' badge-warn'"
+					          th:text="${libro.estado}">DISPONIBLE</span></td>
+					<td><div class="row-actions">
+						<a class="btn btn-small btn-secondary" th:href="@{/libros/{id}/editar(id=${libro.id})}">Editar</a>
+						<form th:action="@{/libros/{id}/cambiar-estado(id=${libro.id})}" method="post">
+							<button class="btn btn-small btn-ghost" type="submit"
+							        th:text="${libro.estado == T(org.example.p2_persistencia.modelo.EstadoLibro).DISPONIBLE} ? 'Prestar' : 'Devolver'">Prestar</button>
+						</form>
+						<form th:action="@{/libros/{id}/eliminar(id=${libro.id})}" method="post">
+							<button class="btn btn-small btn-danger" type="submit">Eliminar</button>
+						</form>
+					</div></td>
+				</tr>
+				</tbody>
+			</table>
+		</div>
+		<nav class="pagination" aria-label="Paginación" th:if="${pagina.totalPages > 1}">
+			<!-- Mantengo los filtros en los enlaces para no perder la búsqueda al cambiar de página. -->
+			<a class="page-link" th:classappend="${pagina.first} ? ' disabled'"
+			   th:href="${pagina.first} ? '#' : @{/libros(page=${pagina.number - 1},size=${pagina.size},sort=${sortParam},texto=${texto},categoriaId=${categoriaId})}">← Anterior</a>
+			<div class="page-numbers">
+				<a class="page-link" th:each="num : ${#numbers.sequence(0, pagina.totalPages - 1)}"
+				   th:text="${num + 1}" th:classappend="${num == pagina.number} ? ' active'"
+				   th:href="@{/libros(page=${num},size=${pagina.size},sort=${sortParam},texto=${texto},categoriaId=${categoriaId})}">1</a>
+			</div>
+			<a class="page-link" th:classappend="${pagina.last} ? ' disabled'"
+			   th:href="${pagina.last} ? '#' : @{/libros(page=${pagina.number + 1},size=${pagina.size},sort=${sortParam},texto=${texto},categoriaId=${categoriaId})}">Siguiente →</a>
+		</nav>
+	</section>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

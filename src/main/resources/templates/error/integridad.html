@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Operación no permitida')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera('categorias')}"></header>
+<main class="container container-narrow">
+	<section class="card error-card">
+		<p class="kicker">ERROR 409 · CONFLICTO</p><h1>No se puede completar la operación</h1>
+		<p th:text="${mensaje}">Hay registros relacionados.</p>
+		<a class="btn btn-primary" th:href="@{/categorias}">Volver a categorías</a>
+	</section>
+</main>
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>
